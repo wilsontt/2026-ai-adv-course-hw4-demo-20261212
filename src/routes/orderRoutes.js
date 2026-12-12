@@ -15,7 +15,7 @@ const {
   createOrderFromCart
 } = require('../services/orderService');
 const { isTradePaid, markOrderPaid } = require('../services/paymentService');
-const { isNonEmptyString } = require('../utils/validators');
+const { isNonEmptyString, MAX_LENGTH } = require('../utils/validators');
 
 const router = express.Router();
 
@@ -126,6 +126,16 @@ router.post('/', (req, res) => {
       data: null,
       error: 'VALIDATION_ERROR',
       message: '收件人姓名、Email 和地址為必填欄位'
+    });
+  }
+
+  if (recipientName.length > MAX_LENGTH.NAME
+    || recipientEmail.length > MAX_LENGTH.EMAIL
+    || recipientAddress.length > MAX_LENGTH.ADDRESS) {
+    return res.status(400).json({
+      data: null,
+      error: 'VALIDATION_ERROR',
+      message: `收件人姓名最多 ${MAX_LENGTH.NAME} 字、Email 最多 ${MAX_LENGTH.EMAIL} 字、地址最多 ${MAX_LENGTH.ADDRESS} 字`
     });
   }
 
@@ -348,7 +358,7 @@ router.get('/', (req, res) => {
  *         description: 訂單不存在
  */
 router.get('/:id', (req, res) => {
-  const order = findOrderById(req.params.id);
+  const order = findOrderForUser(req.params.id, req.user.userId);
 
   if (!order) {
     return res.status(404).json({ data: null, error: 'NOT_FOUND', message: '訂單不存在' });

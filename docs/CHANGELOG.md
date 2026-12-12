@@ -12,6 +12,17 @@
 
 ### Fixed
 - 修正 macOS 上 Vitest 測試隨機失敗（401、200 或逾時）：supertest 自開的臨時伺服器綁在 `::`、卻連到 `127.0.0.1`，可能連到同埠的其他程式。新增 `tests/setup/testServer.js` 先在 `127.0.0.1` 開好伺服器，Unit、Integration 與驗收測試皆改用它
+- `GET /api/orders/:id` 恢復擁有者檢查，他人訂單回 404
+- `PATCH /api/cart/:itemId` 只接受正整數數量
+- 商品小計剛好 1,500 元恢復免基本運費，並恢復被跳過與放寬的 Shipping 測試
+- 綠界查詢回應缺少 `CheckMacValue` 時不再視為已付款
+- 第一個品項名稱超過 400 bytes 時，`ItemName` 保留截斷後的名稱
+
+### Security
+- 管理員角色改以資料庫為準，不再信任 Token 內的 `role`
+- 註冊與登入各自限制每個 IP 15 分鐘內最多 20 次失敗，超過回 429
+- 姓名、Email、地址長度上限分別為 50、254、200
+- `NODE_ENV=production` 時，`JWT_SECRET`、`ADMIN_PASSWORD` 或綠界設定缺漏、沿用範例值即拒絕啟動
 
 ## [1.2.0] - 2026-10-06
 

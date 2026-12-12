@@ -14,7 +14,7 @@
 | 後台訂單管理 | ✅ 完成 | 訂單查詢與狀態篩選 |
 | 前台頁面 | ✅ 完成 | EJS + Tailwind CSS |
 | 後台頁面 | ✅ 完成 | EJS + Tailwind CSS |
-| 測試 | ✅ 完成 | 55 項 Unit/API + 10 項 Integration + 1 項綠界真實付款 E2E |
+| 測試 | ✅ 完成 | 86 項 Unit/API + 10 項 Integration + 1 項綠界真實付款 E2E |
 | API 文件 | ✅ 完成 | Swagger/OpenAPI 生成與 Postman Collection 自動轉換 |
 
 ---
@@ -47,6 +47,9 @@
 | 400 | VALIDATION_ERROR | Email 格式不正確 |
 | 400 | VALIDATION_ERROR | 密碼少於 6 字元 |
 | 409 | CONFLICT | Email 已被註冊 |
+| 429 | TOO_MANY_REQUESTS | 同一 IP 15 分鐘內失敗 20 次 |
+
+`name` 最多 50 字、`email` 最多 254 字，超過回 400。註冊與登入的失敗次數分開計算（記憶體計數，僅單一行程有效）。
 
 ### POST /api/auth/login — 登入
 
@@ -71,6 +74,10 @@
 |--------|--------|------|
 | 400 | VALIDATION_ERROR | 缺少 email / password，或欄位不是字串 |
 | 401 | UNAUTHORIZED | Email 不存在或密碼錯誤 |
+
+失敗達上限（同一 IP 15 分鐘內 20 次）回 429 `TOO_MANY_REQUESTS`。管理員權限以資料庫中的 `role` 為準。
+
+---
 
 ### GET /api/auth/profile — 取得個人資料
 
@@ -272,6 +279,7 @@
 | 狀態碼 | 錯誤碼 | 情境 |
 |--------|--------|------|
 | 400 | VALIDATION_ERROR | 缺少收件人欄位，或欄位不是字串 |
+| 400 | VALIDATION_ERROR | 姓名超過 50 字、Email 超過 254 字或地址超過 200 字 |
 | 400 | VALIDATION_ERROR | Email 格式不正確 |
 | 400 | VALIDATION_ERROR | 配送方式不支援，或偏遠/急件旗標非 boolean |
 | 400 | CART_EMPTY | 購物車為空 |

@@ -13,7 +13,7 @@
 ## 執行指令
 
 ```bash
-# 單元與 API 測試（7 個檔案、55 項測試）
+# 單元與 API 測試（10 個檔案、86 項測試）
 npm run test:unit
 
 # 結帳、訂單、DB、庫存、回滾與綠界整合測試（10 項測試）
@@ -142,6 +142,9 @@ Integration Test 中有兩層防護：
 | `tests/orders.test.js` | 建單、配送費、查詢與認證、模擬付款僅限測試環境 |
 | `tests/adminProducts.test.js` | 後台商品 CRUD 與權限、刪除仍在購物車中的商品、名稱驗證 |
 | `tests/adminOrders.test.js` | 後台訂單列表、詳情與篩選 |
+| `tests/security.test.js` | 訂單擁有者、購物車數量、1,500 元免運、角色以資料庫為準、欄位長度 |
+| `tests/rateLimit.test.js` | 註冊與登入的失敗次數限制 |
+| `tests/hardening.test.js` | production 啟動設定檢查、綠界 `ItemName` 截斷 |
 
 `tests/setup.js` 提供 `app`、`request`、`getAdminToken()` 與 `registerUser()` 等共用輔助。其中 `app` 來自 `tests/setup/testServer.js`，是已在 `127.0.0.1` 啟動的測試伺服器；新增 API 測試時請沿用，不要直接 `require('../app')`，否則在 macOS 上可能連到同埠的其他程式而隨機失敗。
 

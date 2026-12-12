@@ -79,6 +79,16 @@ function getMerchantTradeDate() {
     .replace(/-/g, '/');
 }
 
+// Cut by whole characters so multi-byte names are never split
+function truncateToBytes(text, maxBytes) {
+  let result = '';
+  for (const char of text) {
+    if (Buffer.byteLength(result + char, 'utf8') > maxBytes) break;
+    result += char;
+  }
+  return result;
+}
+
 function buildItemName(items) {
   const name = items
     .map((item) => `${item.product_name} x${item.quantity}`)
@@ -90,7 +100,7 @@ function buildItemName(items) {
       const part = `${item.product_name} x${item.quantity}`;
       const next = truncated ? truncated + '#' + part : part;
       if (Buffer.byteLength(next, 'utf8') > 390) {
-        return truncated + '#...';
+        return truncated ? truncated + '#...' : truncateToBytes(part, 390) + '...';
       }
       truncated = next;
     }

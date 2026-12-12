@@ -1,10 +1,12 @@
 const app = require('./app');
+const { findConfigProblems } = require('./src/utils/config');
 
 const PORT = process.env.PORT || 3001;
 
 if (require.main === module) {
-  if (!process.env.JWT_SECRET) {
-    console.error('Fatal: JWT_SECRET is not set');
+  const problems = findConfigProblems(process.env);
+  if (problems.length > 0) {
+    problems.forEach((problem) => console.error(`Fatal: ${problem}`));
     process.exit(1);
   }
   app.listen(PORT, () => {

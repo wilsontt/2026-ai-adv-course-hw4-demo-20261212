@@ -154,6 +154,8 @@ CREATE TABLE IF NOT EXISTS your_table (
 
 ## 環境變數表
 
+`NODE_ENV=production` 時，`JWT_SECRET`（至少 32 字元、非範例值）、`ADMIN_PASSWORD`（非預設值）與四個 `ECPAY_*` 變數皆為必要，缺少即拒絕啟動。下表的必要性與預設值適用於其他環境。
+
 | 變數 | 用途 | 必要性 | 預設值 |
 |------|------|--------|--------|
 | `JWT_SECRET` | JWT 簽章密鑰 | **必要**（缺少會崩潰） | 無 |

@@ -4,8 +4,12 @@ const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../database');
 const authMiddleware = require('../middleware/authMiddleware');
+const createFailureLimiter = require('../middleware/failureLimiter');
+const { MAX_LENGTH } = require('../utils/validators');
 
 const router = express.Router();
+const registerLimiter = createFailureLimiter();
+const loginLimiter = createFailureLimiter();
 
 const SALT_ROUNDS = process.env.NODE_ENV === 'test' ? 1 : 10;
 
@@ -95,8 +99,10 @@ function mergeGuestCart(sessionId, userId) {
  *         description: 參數缺失或格式錯誤
  *       409:
  *         description: Email 已被註冊
+ *       429:
+ *         description: 失敗次數過多，請稍後再試
  */
-router.post('/register', (req, res) => {
+router.post('/register', registerLimiter, (req, res) => {
   const { email, password, name } = req.body;
 
   if (typeof email !== 'string' || typeof password !== 'string' || typeof name !== 'string'
@@ -105,6 +111,14 @@ router.post('/register', (req, res) => {
       data: null,
       error: 'VALIDATION_ERROR',
       message: 'email、password、name 為必填欄位'
+    });
+  }
+
+  if (name.length > MAX_LENGTH.NAME || email.length > MAX_LENGTH.EMAIL) {
+    return res.status(400).json({
+      data: null,
+      error: 'VALIDATION_ERROR',
+      message: `name 最多 ${MAX_LENGTH.NAME} 字、email 最多 ${MAX_LENGTH.EMAIL} 字`
     });
   }
 
@@ -212,8 +226,10 @@ router.post('/register', (req, res) => {
  *         description: 參數缺失
  *       401:
  *         description: Email 或密碼錯誤
+ *       429:
+ *         description: 失敗次數過多，請稍後再試
  */
-router.post('/login', (req, res) => {
+router.post('/login', loginLimiter, (req, res) => {
   const { email, password } = req.body;
 
   if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {

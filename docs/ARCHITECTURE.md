@@ -30,12 +30,14 @@
 │   ├── middleware/
 │   │   ├── authMiddleware.js       # JWT 驗證：解析 Bearer token → jwt.verify → 查 DB 確認用戶存在 → 設定 req.user
 │   │   ├── adminMiddleware.js      # 管理員權限檢查：req.user.role === 'admin'，否則 403
+│   │   ├── failureLimiter.js       # 依 IP 限制失敗請求次數（註冊、登入）
 │   │   ├── sessionMiddleware.js    # 提取 X-Session-Id header → 設定 req.sessionId（訪客購物車用）
 │   │   └── errorHandler.js         # 全域錯誤處理：依狀態碼對應錯誤碼與安全訊息，500 一律回「伺服器內部錯誤」
 │   ├── utils/
 │   │   ├── ecpay.js                # 綠界 ECPay 工具：CheckMacValue 簽章、URL 編碼、AIO 表單產生、QueryTradeInfo 查詢
 │   │   ├── shipping.js             # 配送費用純邏輯：基本運費、免運門檻、偏遠/急件附加費
-│   │   └── validators.js           # 共用輸入驗證：非空字串、選填字串、正整數
+│   │   ├── config.js               # production 啟動設定檢查
+│   │   └── validators.js           # 共用輸入驗證：非空字串、選填字串、正整數、長度上限
 │   ├── services/
 │   │   ├── orderService.js         # 訂單查詢、序列化、訂單編號與建單 transaction（依賴資料庫）
 │   │   └── paymentService.js       # 綠界交易結果判斷 isTradePaid()、標記已付款 markOrderPaid()
@@ -288,7 +290,7 @@ server.js
   1. 檢查 `Authorization` header 是否存在且以 `Bearer ` 開頭
   2. 提取 token，呼叫 `jwt.verify()` 驗證簽章與過期時間
   3. 查詢資料庫確認 `userId` 對應的使用者仍然存在
-  4. 設定 `req.user = { userId, email, role }`
+  4. 設定 `req.user = { userId, email, role }`（`role` 讀自資料庫）
 - **失敗回應**：401，訊息依情境為「請先登入」/「Token 無效或已過期」/「使用者不存在，請重新登入」
 
 ### 管理員授權（adminMiddleware）
