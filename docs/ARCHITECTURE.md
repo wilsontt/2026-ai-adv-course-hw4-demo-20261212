@@ -406,7 +406,8 @@ server.js
 ├─ 3. 檢查購物車是否為空 → 400 CART_EMPTY
 ├─ 4. 檢查每個品項庫存是否充足 → 400 STOCK_INSUFFICIENT（列出所有不足商品名稱）
 ├─ 5. 計算 subtotal = Σ(price × quantity)
-├─ 6. Shipping 模組計算 shippingFee 與 totalAmount = subtotal + shippingFee
+├─ 6. Coupon 模組驗證 couponCode → 400 INVALID_COUPON（不寫入任何資料）
+├─    Shipping 模組以折扣後小計計算 shippingFee，totalAmount = subtotal - discount + shippingFee
 ├─ 7. 生成 orderNo: ORD-YYYYMMDD-{5碼UUID}
 │
 └─ 8. 🔒 Transaction 開始
@@ -417,7 +418,7 @@ server.js
      └─ DELETE cart_items WHERE user_id = ?
      🔒 Transaction 結束
 │
-└─ 9. 回傳 201 + subtotal、shipping_fee、total_amount 與訂單詳情
+└─ 9. 回傳 201 + subtotal、discount、coupon_code、shipping_fee、total_amount 與訂單詳情
 ```
 
 ## Shipping 模組

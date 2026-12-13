@@ -16,7 +16,8 @@ function applyCoupon(code, subtotal) {
     return { couponCode: null, discount: 0 };
   }
 
-  const couponCode = typeof code === 'string' ? code.toUpperCase() : null;
+  // Limit to ASCII first: toUpperCase() would turn characters like 'ſ' into 'S'
+  const couponCode = typeof code === 'string' && /^[A-Za-z0-9]+$/.test(code) ? code.toUpperCase() : null;
   const coupon = COUPONS.get(couponCode);
 
   if (!coupon) {

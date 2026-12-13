@@ -24,6 +24,8 @@ describe('Coupon module', () => {
     ['SUMMER50', 1000],
     ['NOT-A-COUPON', 1000],
     ['__proto__', 1000],
+    ['ſpring10', 1000],
+    ['ﬂower100', 1000],
     ['constructor', 1000],
     [100, 1000],
     [['FLOWER100'], 1000]
@@ -87,12 +89,15 @@ describe('POST /api/orders 使用優惠碼', () => {
     expect(res.body.data).toMatchObject({ discount: 0, total_amount: 920, coupon_code: null });
   });
 
-  it('不可用的優惠碼回 400 INVALID_COUPON，購物車保留', async () => {
+  it('不可用的優惠碼回 400 INVALID_COUPON，不建單、不扣庫存、購物車保留', async () => {
     const { res, auth } = await checkout(799, { couponCode: 'FLOWER100' });
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ data: null, error: 'INVALID_COUPON' });
     const cart = await request(app).get('/api/cart').set(auth);
     expect(cart.body.data.items).toHaveLength(1);
+    expect(cart.body.data.items[0].product.stock).toBe(10);
+    const orders = await request(app).get('/api/orders').set(auth);
+    expect(orders.body.data.orders).toHaveLength(0);
   });
 });
