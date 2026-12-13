@@ -5,11 +5,13 @@
 ## [Unreleased]
 
 ### Added
+- 我的訂單篩選與分頁（Issue #4）：`GET /api/orders` 支援 `status`、`page`、`limit`（預設 10、上限 50），回應加上 `pagination`，參數不合法回 400 `VALIDATION_ERROR`
 - 結帳優惠碼（Issue #1）：`POST /api/orders` 接受選填的 `couponCode`（`FLOWER100`、`SPRING10`；`SUMMER50` 已失效），不可用時回 400 `INVALID_COUPON`
 - `orders` 新增 `discount`、`coupon_code` 欄位（舊資料庫啟動時自動補欄位）；免運門檻改以折扣後小計判斷
 - 訂單詳情頁與後台訂單詳情顯示優惠折抵金額
 
 ### Changed
+- `GET /api/orders` 不帶參數時只回最新 10 筆（原本回傳全部）；「我的訂單」頁改為逐頁取完全部訂單
 - 抽出 `src/services/orderService.js`（訂單查詢、序列化與建單 transaction）與 `src/services/paymentService.js`（QueryTradeInfo 結果判斷與付款狀態更新）
 - 新增 `src/utils/validators.js` 統一路由輸入驗證；Shipping 模組改以規則表描述，單元測試改為 table-driven
 - `postman_collection.json` 不進版控（列入 `.gitignore`），需要時以 `npm run postman` 產生；路由變更後只需以 `npm run openapi` 同步 `openapi.json`。`docs/TESTING.md` 補上產生與匯入步驟

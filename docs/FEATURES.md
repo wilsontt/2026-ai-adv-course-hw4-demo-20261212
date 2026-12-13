@@ -9,13 +9,13 @@
 | 購物車管理 | ✅ 完成 | 雙模式認證（JWT / Session ID），登入時合併訪客購物車 |
 | 結帳優惠碼 | ✅ 完成 | 百元折抵與九折優惠（僅 API，前端尚無輸入欄位） |
 | 配送費用 | ✅ 完成 | 宅配/超商、滿額免基本運費、偏遠/急件附加費 |
-| 訂單管理 | ✅ 完成 | 建立、查詢、模擬付款（僅測試環境） |
+| 訂單管理 | ✅ 完成 | 建立、查詢（狀態篩選 + 分頁）、模擬付款（僅測試環境） |
 | 綠界金流串接 | ✅ 完成 | ECPay AIO 付款、QueryTradeInfo 查詢驗證 |
 | 後台商品管理 | ✅ 完成 | 商品 CRUD |
 | 後台訂單管理 | ✅ 完成 | 訂單查詢與狀態篩選 |
 | 前台頁面 | ✅ 完成 | EJS + Tailwind CSS |
 | 後台頁面 | ✅ 完成 | EJS + Tailwind CSS |
-| 測試 | ✅ 完成 | 111 項 Unit/API + 10 項 Integration + 1 項綠界真實付款 E2E |
+| 測試 | ✅ 完成 | 130 項 Unit/API + 10 項 Integration + 1 項綠界真實付款 E2E |
 | API 文件 | ✅ 完成 | Swagger/OpenAPI 生成與 Postman Collection 自動轉換 |
 
 ---
@@ -306,7 +306,19 @@
 
 ### GET /api/orders — 訂單列表
 
-**行為描述**：回傳當前使用者的所有訂單，依建立時間降序排列。無分頁。
+**行為描述**：分頁回傳當前使用者的訂單，依建立時間降序排列（同一秒建立的訂單，後建立者在前）。「我的訂單」頁面沒有分頁控制項，會逐頁取完全部訂單。
+
+**Query 參數**：
+
+| 參數 | 預設 | 說明 |
+|------|------|------|
+| `status` | 不篩選 | `pending`、`paid`、`failed` |
+| `page` | 1 | 正整數；超過最後一頁回傳空陣列 |
+| `limit` | 10 | 正整數；超過 50 以 50 計 |
+
+**回應**：`data.orders` 與 `data.pagination`（`page`、`limit`、`total`、`totalPages`）。
+
+**錯誤**：參數不在允許值內或不是正整數，回 400 `VALIDATION_ERROR`。
 
 **回應欄位**：id, order_no, subtotal, shipping_fee, shipping_method, is_remote_area, is_express, total_amount, status, created_at
 
