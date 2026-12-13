@@ -15,8 +15,17 @@ createApp({
 
     onMounted(async function () {
       try {
-        const res = await apiFetch('/api/orders');
-        orders.value = res.data.orders;
+        // The API is paginated; this page lists every order, so read all pages
+        const all = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const res = await apiFetch('/api/orders?limit=50&page=' + page);
+          all.push(...res.data.orders);
+          totalPages = res.data.pagination.totalPages;
+          page += 1;
+        } while (page <= totalPages);
+        orders.value = all;
       } catch (e) {
         orders.value = [];
       } finally {

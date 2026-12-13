@@ -16,9 +16,34 @@ const {
 } = require('../services/orderService');
 const { applyCoupon } = require('../utils/coupon');
 const { isTradePaid, markOrderPaid } = require('../services/paymentService');
-const { isNonEmptyString, MAX_LENGTH } = require('../utils/validators');
+const { isNonEmptyString, parsePositiveInteger, MAX_LENGTH } = require('../utils/validators');
 
 const router = express.Router();
+
+const ORDER_STATUSES = ['pending', 'paid', 'failed'];
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 50;
+
+// Returns { status, page, limit } or { error } for the order list query string
+function parseListQuery({ status, page = 1, limit = DEFAULT_LIMIT }) {
+  if (status !== undefined && !ORDER_STATUSES.includes(status)) {
+    return { error: `status 僅接受 ${ORDER_STATUSES.join('、')}` };
+  }
+
+  const parsedPage = parsePositiveInteger(page);
+  const parsedLimit = parsePositiveInteger(limit);
+  if (!parsedPage || !parsedLimit) {
+    return { error: 'page 與 limit 必須是正整數' };
+  }
+
+  const cappedLimit = Math.min(parsedLimit, MAX_LIMIT);
+  // SQLite cannot bind an OFFSET beyond the integer range
+  if (!Number.isSafeInteger((parsedPage - 1) * cappedLimit)) {
+    return { error: 'page 超出可查詢範圍' };
+  }
+
+  return { status, page: parsedPage, limit: cappedLimit };
+}
 
 router.use(authMiddleware);
 
@@ -249,10 +274,29 @@ router.post('/', (req, res) => {
  * @openapi
  * /api/orders:
  *   get:
- *     summary: 自己的訂單列表
+ *     summary: 自己的訂單列表（狀態篩選 + 分頁，新到舊）
  *     tags: [Orders]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [pending, paid, failed]
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         description: 超過 50 以 50 計
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 10
  *     responses:
  *       200:
  *         description: 成功
@@ -285,17 +329,38 @@ router.post('/', (req, res) => {
  *                             type: string
  *                           created_at:
  *                             type: string
+ *                     pagination:
+ *                       type: object
+ *                       properties:
+ *                         page:
+ *                           type: integer
+ *                         limit:
+ *                           type: integer
+ *                         total:
+ *                           type: integer
+ *                         totalPages:
+ *                           type: integer
  *                 error:
  *                   type: string
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       400:
+ *         description: status、page 或 limit 不合法（VALIDATION_ERROR）
  */
 router.get('/', (req, res) => {
-  const orders = listOrdersForUser(req.user.userId);
+  const { error, status, page, limit } = parseListQuery(req.query);
+  if (error) {
+    return res.status(400).json({ data: null, error: 'VALIDATION_ERROR', message: error });
+  }
+
+  const { orders, total } = listOrdersForUser(req.user.userId, { status, page, limit });
 
   res.json({
-    data: { orders: orders.map(serializeOrder) },
+    data: {
+      orders: orders.map(serializeOrder),
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+    },
     error: null,
     message: '成功'
   });
