@@ -87,7 +87,7 @@ function initializeDatabase() {
     // Column already exists, ignore
   }
 
-  // Migration: add shipping snapshot columns without changing legacy order totals.
+  // Migration: add shipping and coupon snapshot columns without changing legacy order totals.
   const orderColumns = new Set(
     db.prepare('PRAGMA table_info(orders)').all().map(column => column.name)
   );
@@ -96,7 +96,9 @@ function initializeDatabase() {
     ['shipping_fee', 'INTEGER NOT NULL DEFAULT 0'],
     ['shipping_method', "TEXT NOT NULL DEFAULT 'home_delivery'"],
     ['is_remote_area', 'INTEGER NOT NULL DEFAULT 0'],
-    ['is_express', 'INTEGER NOT NULL DEFAULT 0']
+    ['is_express', 'INTEGER NOT NULL DEFAULT 0'],
+    ['discount', 'INTEGER NOT NULL DEFAULT 0'],
+    ['coupon_code', 'TEXT']
   ];
 
   for (const [column, definition] of shippingColumns) {

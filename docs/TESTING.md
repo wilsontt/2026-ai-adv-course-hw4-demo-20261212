@@ -13,7 +13,7 @@
 ## 執行指令
 
 ```bash
-# 單元與 API 測試（10 個檔案、86 項測試）
+# 單元與 API 測試（11 個檔案、109 項測試）
 npm run test:unit
 
 # 結帳、訂單、DB、庫存、回滾與綠界整合測試（10 項測試）
@@ -135,6 +135,7 @@ Integration Test 中有兩層防護：
 
 | 檔案 | 範圍 |
 |------|------|
+| `tests/coupon.test.js` | 優惠碼規則、折扣後免運、建單記錄與拒絕 |
 | `tests/shipping.test.js` | Shipping 純函式、門檻與附加費 |
 | `tests/auth.test.js` | 註冊、登入、重複 Email、個人資料、非字串欄位、JSON 格式錯誤 |
 | `tests/products.test.js` | 商品列表、分頁、詳情與 404 |

@@ -22,9 +22,13 @@ const SURCHARGE_RULES = Object.freeze([
   { field: 'expressSurcharge', option: 'isExpress', amount: SHIPPING_RATES.EXPRESS_SURCHARGE }
 ]);
 
-function assertValidInput({ subtotal, method, isRemoteArea, isExpress }) {
+function assertValidInput({ subtotal, discount, method, isRemoteArea, isExpress }) {
   if (!Number.isFinite(subtotal) || subtotal < 0) {
     throw new TypeError('subtotal 必須為非負有限數');
+  }
+
+  if (!Number.isFinite(discount) || discount < 0 || discount > subtotal) {
+    throw new TypeError('discount 必須介於 0 與 subtotal 之間');
   }
 
   if (!Object.prototype.hasOwnProperty.call(BASE_FEES, method)) {
@@ -49,13 +53,15 @@ function calculateSurcharges(options) {
 
 /**
  * Calculate shipping fees from an order subtotal and delivery conditions.
+ * The free-shipping threshold applies to the discounted subtotal.
  * Free shipping only waives the base fee; surcharges are always charged.
  */
-function calculateShipping({ subtotal, method, isRemoteArea = false, isExpress = false }) {
-  assertValidInput({ subtotal, method, isRemoteArea, isExpress });
+function calculateShipping({ subtotal, discount = 0, method, isRemoteArea = false, isExpress = false }) {
+  assertValidInput({ subtotal, discount, method, isRemoteArea, isExpress });
+  const discountedSubtotal = subtotal - discount;
 
   const originalBaseFee = BASE_FEES[method];
-  const isFreeShipping = qualifiesForFreeShipping(subtotal);
+  const isFreeShipping = qualifiesForFreeShipping(discountedSubtotal);
   const baseFee = isFreeShipping ? 0 : originalBaseFee;
   const { remoteAreaSurcharge, expressSurcharge } = calculateSurcharges({ isRemoteArea, isExpress });
   const shippingFee = baseFee + remoteAreaSurcharge + expressSurcharge;
@@ -63,13 +69,14 @@ function calculateShipping({ subtotal, method, isRemoteArea = false, isExpress =
   return Object.freeze({
     method,
     subtotal,
+    discount,
     qualifiesForFreeShipping: isFreeShipping,
     originalBaseFee,
     baseFee,
     remoteAreaSurcharge,
     expressSurcharge,
     shippingFee,
-    totalAmount: subtotal + shippingFee
+    totalAmount: discountedSubtotal + shippingFee
   });
 }
 
